@@ -10,12 +10,13 @@
 //   newsletter          { to, subject, body }  — html/text built by caller fn
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.7.1';
+import QRCode from 'npm:qrcode@1.5.4';
 import { getSecureCorsHeaders, handleCorsPreflightRequest } from '../secure-cors-headers.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL') ?? '';
 const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
 
-const ORDERS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw2pysAAgrqlkDA85BghF4QM9sCbDjFdogrIHRDA3UDpMo-8SsttlsUXMmATz-kRdSDSg/exec';
+const ORDERS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzqIQxg5x0mEXwph-zyEeYzqxfmeLa-rIR44msblSe-mZuDFnse9LUuGuB5IxwAy-HJlQ/exec';
 const NEWSLETTER_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyHXEz-OkuzmU1Gth6e9xHiZ4GNDILrWRz_DUqud6VlLNf6AK6YM9zzHlpkD4sfr6tcRQ/exec';
 
 const ORDERS_FROM = 'kmetija.marosa.narocila@gmail.com';
@@ -67,7 +68,7 @@ serve(async (req: Request) => {
         ? String(order.order_number)
         : String(order.id).substring(0, 8).toUpperCase();
 
-      const scriptData = {
+      const scriptData: Record<string, unknown> = {
         to: shippingAddress?.email,
         subject: `Kmetija Maroša - Potrditev naročila #${displayOrderNumber}`,
         from: ORDERS_FROM,
@@ -91,10 +92,30 @@ serve(async (req: Request) => {
         replyToEmail: ORDERS_FROM,
       };
 
+      // UPN QR for bank-transfer orders — EPC/SCT payload identical to
+      // src/components/payment/UPNQRCode.tsx so the email QR matches the site.
+      if (order.payment_method === 'bank_transfer') {
+        const upnPayload = [
+          'BCD', '002', '1', 'SCT', '',
+          'Kmetija Maroša',
+          'SI56070000004161875',
+          `EUR${Number(order.total_price).toFixed(2)}`,
+          'OTHR',
+          `SI00 ${displayOrderNumber}`,
+          `Naročilo ${displayOrderNumber}`,
+          '',
+        ].join('\n');
+        const dataUrl = await QRCode.toDataURL(upnPayload, { width: 400, margin: 1, errorCorrectionLevel: 'M' });
+        scriptData.upnQrBase64 = dataUrl.split(',')[1];
+        scriptData.upnReference = `SI00 ${displayOrderNumber}`;
+      }
+
       const scriptRes = await fetch(ORDERS_SCRIPT_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(scriptData),
+        // Send the fields flat AND inside a JSON-string `body` — older script
+        // deployments read flat fields, newer ones parse requestData.body.
+        body: JSON.stringify({ ...scriptData, body: JSON.stringify(scriptData) }),
       });
       const text = await scriptRes.text();
       const denied = !scriptRes.ok
