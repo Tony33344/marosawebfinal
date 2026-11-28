@@ -95,19 +95,25 @@ serve(async (req: Request) => {
       // UPN QR for bank-transfer orders — EPC/SCT payload identical to
       // src/components/payment/UPNQRCode.tsx so the email QR matches the site.
       if (order.payment_method === 'bank_transfer') {
-        const upnPayload = [
-          'BCD', '002', '1', 'SCT', '',
-          'Kmetija Maroša',
-          'SI56070000004161875',
-          `EUR${Number(order.total_price).toFixed(2)}`,
-          'OTHR',
-          `SI00 ${displayOrderNumber}`,
-          `Naročilo ${displayOrderNumber}`,
-          '',
-        ].join('\n');
-        const dataUrl = await QRCode.toDataURL(upnPayload, { width: 400, margin: 1, errorCorrectionLevel: 'M' });
-        scriptData.upnQrBase64 = dataUrl.split(',')[1];
-        scriptData.upnReference = `SI00 ${displayOrderNumber}`;
+        try {
+          const upnPayload = [
+            'BCD', '002', '1', 'SCT', '',
+            'Kmetija Maroša',
+            'SI56070000004161875',
+            `EUR${Number(order.total_price).toFixed(2)}`,
+            'OTHR',
+            `SI00 ${displayOrderNumber}`,
+            `Naročilo ${displayOrderNumber}`,
+            '',
+          ].join('\n');
+          const dataUrl = await QRCode.toDataURL(upnPayload, { width: 400, margin: 1, errorCorrectionLevel: 'M' });
+          scriptData.upnQrBase64 = dataUrl.split(',')[1];
+          scriptData.upnReference = `SI00 ${displayOrderNumber}`;
+        } catch (qrErr) {
+          // QR failure must never block the confirmation email — script
+          // renders the text-only bank block when upnQrBase64 is absent.
+          console.error('UPN QR generation failed:', qrErr);
+        }
       }
 
       const scriptRes = await fetch(ORDERS_SCRIPT_URL, {
