@@ -243,6 +243,7 @@ serve(async (req) => {
 
     // ---------- profile ----------
     let profileId: string | null = null;
+    let accountUserId: string | null = userId;
     if (userId) {
       const { data: existing } = await serviceClient
         .from('profiles')
@@ -266,21 +267,42 @@ serve(async (req) => {
         });
       }
     } else {
-      profileId = generateUUID();
-      const { error: profErr } = await serviceClient.from('profiles').insert({
-        id: profileId,
-        username: customer.email,
-        full_name: customer.name,
-        email: customer.email,
-        telephone_nr: customer.phone,
-        default_shipping_address: JSON.stringify({
-          address: customer.address,
-          city: customer.city,
-          postalCode: customer.postalCode,
-          country: customer.country,
-        }),
-      });
-      if (profErr) return fail(`Profile creation failed: ${profErr.message}`, 500, corsHeaders);
+      // Guest checkout — if the email belongs to a registered account, attribute
+      // the order to it so it appears in "My Orders" once the customer logs in.
+      const { data: candidates } = await serviceClient
+        .from('profiles')
+        .select('id')
+        .eq('email', customer.email);
+
+      for (const c of candidates ?? []) {
+        const { data: authUser } = await serviceClient.auth.admin.getUserById(c.id);
+        if (authUser?.user) {
+          accountUserId = c.id;
+          break;
+        }
+      }
+
+      if (accountUserId) {
+        profileId = accountUserId;
+      } else if (candidates?.length) {
+        profileId = candidates[0].id;
+      } else {
+        profileId = generateUUID();
+        const { error: profErr } = await serviceClient.from('profiles').insert({
+          id: profileId,
+          username: customer.email,
+          full_name: customer.name,
+          email: customer.email,
+          telephone_nr: customer.phone,
+          default_shipping_address: JSON.stringify({
+            address: customer.address,
+            city: customer.city,
+            postalCode: customer.postalCode,
+            country: customer.country,
+          }),
+        });
+        if (profErr) return fail(`Profile creation failed: ${profErr.message}`, 500, corsHeaders);
+      }
     }
 
     // ---------- order number + insert ----------
@@ -307,13 +329,13 @@ serve(async (req) => {
       shipping_address: JSON.stringify(shippingAddress),
       notes: orderNotes,
       payment_method: paymentMethod,
-      is_guest_order: !userId,
+      is_guest_order: !accountUserId,
       shipping_cost: shippingCost,
       discount_amount: discountAmount,
       order_number: orderNumber,
       payment_status: paymentMethod === 'credit_card' ? 'awaiting_payment' : 'unpaid',
     };
-    if (userId) orderData.user_id = userId;
+    if (accountUserId) orderData.user_id = accountUserId;
     if (discountCodeId) orderData.discount_code_id = discountCodeId;
     if (giftOptionId) orderData.gift_option_id = giftOptionId;
 
