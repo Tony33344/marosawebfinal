@@ -72,6 +72,13 @@ export const MultiStepCheckoutPage: React.FC = () => {
     confirmPassword: '',
   });
 
+  // Saved profile address — enables "use my saved address" toggle on step 1
+  const [savedProfileData, setSavedProfileData] = useState<{
+    name: string; email: string; phone: string;
+    address: string; city: string; postalCode: string; country: string;
+  } | null>(null);
+  const [useSavedAddress, setUseSavedAddress] = useState(true);
+
   // Payment states
   const [paymentMethod, setPaymentMethod] = useState<string>(PAYMENT_METHODS.bankTransfer);
   const [stripeError, setStripeError] = useState<string | null>(null);
@@ -554,8 +561,7 @@ export const MultiStepCheckoutPage: React.FC = () => {
           }
 
           // Pre-fill form data with user profile information
-          setFormData(prev => ({
-            ...prev,
+          const profileFields = {
             name: profile.full_name || '',
             email: user.email || '',
             phone: profile.telephone_nr || '',
@@ -563,7 +569,9 @@ export const MultiStepCheckoutPage: React.FC = () => {
             city: shippingAddress.city || '',
             postalCode: shippingAddress.postalCode || '',
             country: shippingAddress.country || 'Slovenija',
-          }));
+          };
+          setSavedProfileData(profileFields);
+          setFormData(prev => ({ ...prev, ...profileFields }));
         }
       } catch (err) {
         console.error('Error fetching user profile:', err);
@@ -718,14 +726,45 @@ export const MultiStepCheckoutPage: React.FC = () => {
                           <span className="ml-2 text-brown-600">{t('checkout.loadingProfile', 'Nalaganje podatkov...')}</span>
                         </div>
                       ) : (
-                        <CheckoutForm
-                          formData={formData}
-                          onChange={handleInputChange}
-                          onEmailBlur={handleEmailBlur}
-                          isSubmitting={isSubmitting}
-                          error={error}
-                          fieldErrors={fieldErrors}
-                        />
+                        <>
+                          {savedProfileData?.address && (
+                            <label className="mb-4 flex items-center gap-2 p-3 bg-brown-50 border border-brown-200 rounded-md cursor-pointer select-none">
+                              <input
+                                type="checkbox"
+                                checked={useSavedAddress}
+                                onChange={(e) => {
+                                  const checked = e.target.checked;
+                                  setUseSavedAddress(checked);
+                                  if (checked && savedProfileData) {
+                                    setFormData(prev => ({ ...prev, ...savedProfileData }));
+                                  } else {
+                                    // Ship to a different address — clear saved fields
+                                    setFormData(prev => ({
+                                      ...prev,
+                                      phone: '', address: '', city: '',
+                                      postalCode: '', country: 'Slovenija',
+                                    }));
+                                  }
+                                }}
+                                className="h-4 w-4 text-brown-600 border-gray-300 rounded"
+                              />
+                              <span className="text-sm text-brown-800">
+                                {t('checkout.useSavedAddress', 'Uporabi naslov iz mojega profila')}
+                                <span className="block text-xs text-brown-600">
+                                  {savedProfileData.address}, {savedProfileData.postalCode} {savedProfileData.city}
+                                </span>
+                              </span>
+                            </label>
+                          )}
+                          <CheckoutForm
+                            formData={formData}
+                            onChange={handleInputChange}
+                            onEmailBlur={handleEmailBlur}
+                            isSubmitting={isSubmitting}
+                            error={error}
+                            fieldErrors={fieldErrors}
+                          />
+                        </>
                       )}
 
                       {/* Next Step Button */}

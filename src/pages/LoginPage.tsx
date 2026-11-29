@@ -10,7 +10,8 @@ import { handleAuthError, ErrorCategory, ErrorSeverity } from '../utils/errorHan
 import { logSecurityEvent, SecurityEventType } from '../utils/securityMonitoring';
 import { getPhonePlaceholder, formatPhoneNumber } from '../utils/formatters';
 import { ConsentCheckboxes } from '../components/ConsentCheckboxes';
-import { validateSlovenianData } from '../utils/slovenianValidation';
+import { validateCheckoutData } from '../utils/slovenianValidation';
+import { getCityFromPostalCode } from '../data/slovenianPostalCodes';
 
 export function LoginPage() {
   const { t, i18n } = useTranslation();
@@ -28,6 +29,7 @@ export function LoginPage() {
   const [postalCode, setPostalCode] = useState('');
   const [country, setCountry] = useState('Slovenija');
   const [isLogin, setIsLogin] = useState(true);
+  const [registrationSent, setRegistrationSent] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -128,13 +130,14 @@ export function LoginPage() {
         newErrors.fullName = t('validation.required', 'To polje je obvezno');
       }
 
-      // Validate Slovenian data format for registration
-      const slovenianValidation = validateSlovenianData({
+      // Country-aware validation — strict Slovenian rules only for Slovenija
+      const slovenianValidation = validateCheckoutData({
         name: fullName,
         postalCode: postalCode || '1000', // Use provided postal code or dummy for name validation
         phone: phone,
         city: city || 'Ljubljana', // Use provided city or dummy for name validation
-        address: address || 'Slovenska cesta 1' // Use provided address or dummy for name validation
+        address: address || 'Slovenska cesta 1', // Use provided address or dummy for name validation
+        country: country
       });
 
       // Add Slovenian validation errors
@@ -251,7 +254,7 @@ export function LoginPage() {
         }
       } else {
         // Register
-        const { error: signUpError } = await signUp({
+        const { data: signUpData, error: signUpError } = await signUp({
           email,
           password,
           options: {
@@ -288,9 +291,7 @@ export function LoginPage() {
             action: 'signup'
           });
 
-          // Show success message and switch to login mode
           setError(null);
-          setIsLogin(true);
           // Clear registration fields
           setConfirmPassword('');
           setFullName('');
@@ -299,8 +300,15 @@ export function LoginPage() {
           setCity('');
           setPostalCode('');
           setCountry('Slovenija');
-          // Show success message
-          alert(t('auth.signupSuccess', 'Registracija uspešna! Dobrodošli na Kmetiji Maroša. Lahko se prijavite.'));
+
+          if (signUpData?.session) {
+            // Email confirmation disabled — instant session, back to login flow
+            setIsLogin(true);
+            alert(t('auth.signupSuccess', 'Registracija uspešna! Dobrodošli na Kmetiji Maroša. Lahko se prijavite.'));
+          } else {
+            // Email confirmation required — show "check your inbox" screen
+            setRegistrationSent(true);
+          }
         }
       }
     } catch (err) {
@@ -328,6 +336,26 @@ export function LoginPage() {
           </div>
         )}
 
+        {registrationSent ? (
+          <div className="text-center py-4">
+            <div className="mb-4 p-4 bg-green-50 border border-green-200 rounded-md">
+              <p className="text-green-800 font-medium mb-2">
+                {t('auth.confirmEmailTitle', 'Preverite vaš e-poštni naslov')}
+              </p>
+              <p className="text-green-700 text-sm">
+                {t('auth.confirmEmailBody', 'Poslali smo vam potrditveno povezavo na')} <strong>{email}</strong>.{' '}
+                {t('auth.confirmEmailBody2', 'Kliknite povezavo v sporočilu, da aktivirate vaš račun.')}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => { setRegistrationSent(false); setIsLogin(true); }}
+              className="text-sm text-brown-600 hover:text-brown-800 underline"
+            >
+              {t('auth.backToLogin', 'Nazaj na prijavo')}
+            </button>
+          </div>
+        ) : (
         <form onSubmit={handleSubmit}>
           {/* Hidden CSRF token */}
           <input type="hidden" name="csrf_token" value={csrfToken} />
@@ -523,6 +551,7 @@ export function LoginPage() {
                 </label>
                 <input
                   type="tel"
+                  inputMode="tel"
                   id="phone"
                   value={phone}
                   onChange={(e) => {
@@ -574,12 +603,24 @@ export function LoginPage() {
                   </label>
                   <input
                     type="text"
+                    inputMode="numeric"
                     id="postalCode"
                     value={postalCode}
-                    onChange={(e) => setPostalCode(e.target.value)}
+                    onChange={(e) => {
+                      const isSlovenia = country === 'Slovenija';
+                      const value = isSlovenia
+                        ? e.target.value.replace(/\D/g, '').slice(0, 4)
+                        : e.target.value.replace(/[^\w\s-]/g, '').slice(0, 10);
+                      setPostalCode(value);
+                      // Auto-fill city for known Slovenian postal codes
+                      if (isSlovenia && value.length === 4) {
+                        const matchedCity = getCityFromPostalCode(value);
+                        if (matchedCity) setCity(matchedCity);
+                      }
+                    }}
                     className={`w-full px-3 py-2 border rounded-md ${errors.postalCode ? 'border-red-500' : 'border-gray-300'}`}
                     disabled={loading}
-                    placeholder="1000"
+                    placeholder={country === 'Slovenija' ? '1000' : 'Postal code'}
                   />
                   {errors.postalCode && <p className="mt-1 text-sm text-red-600">{errors.postalCode}</p>}
                 </div>
@@ -692,6 +733,7 @@ export function LoginPage() {
             </button>
           </div>
         </form>
+        )}
       </div>
     </div>
   );

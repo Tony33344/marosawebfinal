@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { SHIPPING, POSTAL_CODES, VALIDATION } from '../../config/appConfig';
 import { useErrorHandler } from '../../utils/errorMonitoring';
 import { validateRequired, validateEmail, validatePhone, validatePostalCode } from '../../utils/formValidation';
-import { getPhonePlaceholder } from '../../utils/formatters';
+import { getPhonePlaceholder, formatPhoneNumber } from '../../utils/formatters';
 
 interface PostalCodeSuggestion {
   code: string;
@@ -46,6 +46,11 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
   // Handle input changes
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
+    // Progressive phone formatting (groups digits as the user types)
+    if (name === 'phone') {
+      onChange(name, formatPhoneNumber(value, formData.country));
+      return;
+    }
     onChange(name, value);
     
     // Show postal code suggestions
@@ -168,6 +173,7 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
           </label>
           <input
             type="tel"
+            inputMode="tel"
             id="phone"
             name="phone"
             value={formData.phone}

@@ -118,26 +118,29 @@ export const formatPhoneNumber = (phone: string, country: string): string => {
 
   // For Slovenia, if no country code is provided, format as local number
   if (country === 'Slovenija') {
-    // If it starts with +386, remove it for local format
+    // Normalize international prefixes to local trunk-0 format
+    let localDigits: string;
     if (cleaned.startsWith('+386')) {
-      const localNumber = cleaned.substring(4);
-      return formatSlovenianNumber(localNumber);
+      localDigits = '0' + cleaned.substring(4);
+    } else if (cleaned.startsWith('00386')) {
+      localDigits = '0' + cleaned.substring(5);
+    } else if (cleaned.startsWith('386') && cleaned.length > 9) {
+      localDigits = '0' + cleaned.substring(3);
+    } else {
+      localDigits = cleaned;
     }
-    // If it starts with 386 (without +), remove it
-    if (cleaned.startsWith('386')) {
-      const localNumber = cleaned.substring(3);
-      return formatSlovenianNumber(localNumber);
-    }
-    // If it's already a local number, format it
-    return formatSlovenianNumber(cleaned);
+    return formatSlovenianNumber(localDigits);
   }
 
-  // For other countries, ensure it has the country code
+  // For other countries, ensure it has the country code once enough
+  // digits are entered — avoids the "+385" prefix appearing on first keypress
   const countryCode = getCountryCode(country);
-  if (!cleaned.startsWith('+')) {
-    return `${countryCode} ${cleaned}`;
+  if (cleaned.startsWith('+')) {
+    return cleaned.slice(0, 16);
   }
-
+  if (cleaned.length >= 4) {
+    return `${countryCode} ${cleaned.slice(0, 15)}`;
+  }
   return cleaned;
 };
 
@@ -147,43 +150,37 @@ export const formatPhoneNumber = (phone: string, country: string): string => {
  * @param number The phone number digits
  * @returns Formatted Slovenian number
  */
+const MOBILE_PREFIXES = ['030', '031', '040', '041', '051', '064', '065', '068', '069', '070', '071'];
+const LANDLINE_PREFIXES = ['01', '02', '03', '04', '05', '07'];
+
 const formatSlovenianNumber = (number: string): string => {
   if (!number) return '';
 
-  // Only remove non-digits, preserve leading zeros
-  const cleaned = number.replace(/\D/g, '');
+  // Only digits, preserve leading zeros, cap at 9 (longest valid local number)
+  const cleaned = number.replace(/\D/g, '').slice(0, 9);
 
-  // Handle different Slovenian number formats
-  if (cleaned.length === 9 && cleaned.startsWith('0')) {
-    // Mobile with leading 0: 041 222 333, 040 222 333, 070 222 333, etc.
-    const prefix = cleaned.substring(0, 3);
-    const validMobilePrefixes = ['040', '041', '051', '031', '070', '071', '030', '064', '068', '069'];
+  // Group progressively while typing once the prefix is identifiable:
+  // mobile 0XX XXX XXX (3-digit prefix), landline 0X XXX XXX (2-digit prefix)
+  if (cleaned.length >= 3 && MOBILE_PREFIXES.includes(cleaned.substring(0, 3))) {
+    return [cleaned.substring(0, 3), cleaned.substring(3, 6), cleaned.substring(6)]
+      .filter(Boolean).join(' ');
+  }
+  if (cleaned.length >= 3 && LANDLINE_PREFIXES.includes(cleaned.substring(0, 2))) {
+    return [cleaned.substring(0, 2), cleaned.substring(2, 5), cleaned.substring(5)]
+      .filter(Boolean).join(' ');
+  }
 
-    if (validMobilePrefixes.includes(prefix)) {
-      return `${prefix} ${cleaned.substring(3, 6)} ${cleaned.substring(6)}`;
-    }
-    // If not a known mobile prefix, still format it
-    return `${prefix} ${cleaned.substring(3, 6)} ${cleaned.substring(6)}`;
-  }
-  else if (cleaned.length === 8 && cleaned.startsWith('0')) {
-    // Landline with leading 0: 01 222 333, 02 222 333, etc.
-    return `${cleaned.substring(0, 2)} ${cleaned.substring(2, 5)} ${cleaned.substring(5)}`;
-  }
-  else if (cleaned.length === 8 && !cleaned.startsWith('0')) {
-    // Mobile without leading 0: 41 222 333 -> 041 222 333
+  // 8-digit mobile without leading 0 (41222333) — only when complete
+  if (cleaned.length === 8 && !cleaned.startsWith('0')) {
     const firstTwo = cleaned.substring(0, 2);
-    // Add leading 0 for common mobile prefixes
     if (['40', '41', '51', '31', '70', '71', '30', '64', '68', '69'].includes(firstTwo)) {
       return `0${firstTwo} ${cleaned.substring(2, 5)} ${cleaned.substring(5)}`;
     }
-    // Default to 0 prefix
-    return `0${cleaned.substring(0, 2)} ${cleaned.substring(2, 5)} ${cleaned.substring(5)}`;
   }
-  else if (cleaned.length === 7 && !cleaned.startsWith('0')) {
-    // Landline without leading 0: 1 222 333 -> 01 222 333
+  // 7-digit landline without leading 0 (1222333 -> 01 222 333)
+  if (cleaned.length === 7 && !cleaned.startsWith('0')) {
     return `0${cleaned.substring(0, 1)} ${cleaned.substring(1, 4)} ${cleaned.substring(4)}`;
   }
 
-  // Return as-is if doesn't match expected patterns
   return cleaned;
 };
