@@ -320,7 +320,7 @@ export function OrdersPage() {
                   <div>
                     <div className="flex items-center gap-2 mb-1">
                       <span className="text-sm font-medium text-gray-900">
-                        {t('orders.orderNumber', 'Order')} #{order.id}
+                        {t('orders.orderNumber', 'Order')} #{order.order_number ?? order.id}
                       </span>
                       <span className={`px-2 py-0.5 rounded-full text-xs ${getStatusBadgeClass(order.status)}`}>
                         {getStatusTranslation(order.status)}
