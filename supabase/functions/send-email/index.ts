@@ -16,10 +16,10 @@ import { getSecureCorsHeaders, handleCorsPreflightRequest } from '../secure-cors
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL') ?? '';
 const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
 
-const ORDERS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzqIQxg5x0mEXwph-zyEeYzqxfmeLa-rIR44msblSe-mZuDFnse9LUuGuB5IxwAy-HJlQ/exec';
+const ORDERS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzcmlOqEMLX_9otRfFquxrnqQhcpak7ZHT3cSln3RGPoY4yBCPhMRxZtLccUlIdCwWxpg/exec';
 const NEWSLETTER_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyHXEz-OkuzmU1Gth6e9xHiZ4GNDILrWRz_DUqud6VlLNf6AK6YM9zzHlpkD4sfr6tcRQ/exec';
 
-const ORDERS_FROM = 'kmetija.marosa.narocila@gmail.com';
+const ORDERS_FROM = 'narocila@marosa.si';
 const NEWSLETTER_FROM = 'kmetija.marosa.novice@gmail.com';
 
 serve(async (req: Request) => {
