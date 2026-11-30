@@ -9,6 +9,12 @@ import { AuthProvider } from './context/AuthContext'; // Import AuthProvider
 import { ErrorBoundary } from './components/ErrorBoundary'; // Import ErrorBoundary
 import { trackError, ErrorType, ErrorSeverity } from './utils/errorMonitoring';
 
+// After a deploy, a tab holding the previous build can't load old hashed
+// chunks — reload once to fetch the new index.html instead of erroring.
+window.addEventListener('vite:preloadError', () => {
+  window.location.reload();
+});
+
 // Set up global error handler for uncaught exceptions
 window.addEventListener('error', (event) => {
   trackError(
