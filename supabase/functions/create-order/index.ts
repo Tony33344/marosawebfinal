@@ -244,6 +244,32 @@ serve(async (req) => {
     // ---------- profile ----------
     let profileId: string | null = null;
     let accountUserId: string | null = userId;
+
+    // Fill missing contact fields on an account profile from checkout data
+    // (e.g. Google signups have no phone/address yet). Never overwrites.
+    const backfillProfile = async (id: string) => {
+      const { data: existing } = await serviceClient
+        .from('profiles')
+        .select('telephone_nr, default_shipping_address')
+        .eq('id', id)
+        .maybeSingle();
+      if (!existing) return;
+      const patch: Record<string, unknown> = {};
+      if (!existing.telephone_nr) patch.telephone_nr = customer.phone;
+      const dsa = existing.default_shipping_address;
+      if (!dsa || dsa === '{}') {
+        patch.default_shipping_address = JSON.stringify({
+          address: customer.address,
+          city: customer.city,
+          postalCode: customer.postalCode,
+          country: customer.country,
+        });
+      }
+      if (Object.keys(patch).length) {
+        await serviceClient.from('profiles').update(patch).eq('id', id);
+      }
+    };
+
     if (userId) {
       const { data: existing } = await serviceClient
         .from('profiles')
@@ -265,6 +291,8 @@ serve(async (req) => {
             country: customer.country,
           }),
         });
+      } else {
+        await backfillProfile(userId);
       }
     } else {
       // Guest checkout — if the email belongs to a registered account, attribute
@@ -284,6 +312,7 @@ serve(async (req) => {
 
       if (accountUserId) {
         profileId = accountUserId;
+        await backfillProfile(accountUserId);
       } else if (candidates?.length) {
         profileId = candidates[0].id;
       } else {

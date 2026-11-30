@@ -23,6 +23,10 @@ export function ChangePasswordPage() {
   const [success, setSuccess] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
+  // Google-only accounts have no 'email' identity — no current password
+  // exists, so they set their first password here directly.
+  const hasEmailIdentity = user?.identities?.some(i => i.provider === 'email') ?? true;
+
   // Security check to prevent API keys from being displayed in password fields
   const isEnvironmentVariable = (value: string): boolean => {
     // If value is empty or not a string, it's not an API key
@@ -107,7 +111,7 @@ export function ChangePasswordPage() {
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
 
-    if (!currentPassword) {
+    if (hasEmailIdentity && !currentPassword) {
       newErrors.currentPassword = t('validation.required', 'This field is required');
     }
 
@@ -142,16 +146,19 @@ export function ChangePasswordPage() {
       setLoading(true);
       setError(null);
 
-      // First verify the current password
-      const { error: signInError } = await supabase.auth.signInWithPassword({
-        email: user.email || '',
-        password: currentPassword
-      });
+      // First verify the current password — skipped for Google-only
+      // accounts, which have no password to verify yet.
+      if (hasEmailIdentity) {
+        const { error: signInError } = await supabase.auth.signInWithPassword({
+          email: user.email || '',
+          password: currentPassword
+        });
 
-      if (signInError) {
-        setError(t('profile.password.passwordError', 'Error updating password'));
-        setLoading(false);
-        return;
+        if (signInError) {
+          setError(t('profile.password.passwordError', 'Error updating password'));
+          setLoading(false);
+          return;
+        }
       }
 
       // Then update the password
@@ -244,6 +251,12 @@ export function ChangePasswordPage() {
         )}
 
         <form onSubmit={handleSubmit}>
+          {!hasEmailIdentity && (
+            <div className="mb-4 p-3 bg-blue-50 text-blue-700 rounded-md text-sm">
+              {t('profile.password.googleHint', 'Prijavljeni ste z Google računom — tukaj nastavite geslo, da se boste lahko prijavili tudi z e-pošto.')}
+            </div>
+          )}
+          {hasEmailIdentity && (
           <div className="mb-4">
             <label htmlFor="currentPassword" className="block text-sm font-medium text-gray-700 mb-1">
               {t('profile.password.currentPassword', 'Current Password')} *
@@ -283,6 +296,7 @@ export function ChangePasswordPage() {
             </div>
             {errors.currentPassword && <p className="mt-1 text-sm text-red-600">{errors.currentPassword}</p>}
           </div>
+          )}
 
           <div className="mb-4">
             <label htmlFor="newPassword" className="block text-sm font-medium text-gray-700 mb-1">
