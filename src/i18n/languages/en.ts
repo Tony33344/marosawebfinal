@@ -450,6 +450,8 @@ export const english = {
     register: 'Register',
     loggingIn: 'Logging in...',
     registering: 'Registering...',
+    continueWithGoogle: 'Continue with Google',
+    or: 'or',
     checkingEmail: 'Checking email...',
     loginError: 'Invalid email or password',
     signupError: 'Registration failed. Please try again.',

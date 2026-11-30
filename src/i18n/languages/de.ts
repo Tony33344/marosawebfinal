@@ -421,6 +421,8 @@ export const german = {
     register: 'Registrieren',
     loggingIn: 'Anmeldung läuft...',
     registering: 'Registrierung läuft...',
+    continueWithGoogle: 'Mit Google fortfahren',
+    or: 'oder',
     checkingEmail: 'E-Mail wird überprüft...',
     loginError: 'Ungültige E-Mail-Adresse oder Passwort',
     signupError: 'Registrierung fehlgeschlagen. Bitte versuchen Sie es erneut.',

@@ -421,6 +421,8 @@ export const croatian = {
     register: 'Registracija',
     loggingIn: 'Prijavljujem...',
     registering: 'Registriram...',
+    continueWithGoogle: 'Nastavi s Googleom',
+    or: 'ili',
     checkingEmail: 'Provjera emaila...',
     loginError: 'Neispravna email adresa ili lozinka',
     signupError: 'Registracija nije uspjela. Pokušajte ponovno.',

@@ -712,6 +712,8 @@ export const slovenian = {
     register: 'Registracija',
     loggingIn: 'Prijavljanje...',
     registering: 'Registracija...',
+    continueWithGoogle: 'Nadaljuj z Googlom',
+    or: 'ali',
     checkingEmail: 'Preverjanje e-pošte...',
     loginError: 'Napačen e-poštni naslov ali geslo',
     signupError: 'Registracija ni uspela. Poskusite znova.',
