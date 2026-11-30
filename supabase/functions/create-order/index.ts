@@ -250,12 +250,13 @@ serve(async (req) => {
     const backfillProfile = async (id: string) => {
       const { data: existing } = await serviceClient
         .from('profiles')
-        .select('telephone_nr, default_shipping_address')
+        .select('telephone_nr, default_shipping_address, full_name')
         .eq('id', id)
         .maybeSingle();
       if (!existing) return;
       const patch: Record<string, unknown> = {};
       if (!existing.telephone_nr) patch.telephone_nr = customer.phone;
+      if (!existing.full_name) patch.full_name = customer.name;
       const dsa = existing.default_shipping_address;
       if (!dsa || dsa === '{}') {
         patch.default_shipping_address = JSON.stringify({
