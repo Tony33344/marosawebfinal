@@ -53,6 +53,20 @@ serve(async (req) => {
         // Not an error if already processed (Stripe retries)
         console.log('Order already marked paid or not found:', orderId ?? pi.id);
       } else if (updated) {
+        // Record the taxable transaction for Stripe Tax reporting (best-effort —
+        // a failure here must never break payment reconciliation).
+        const calcId = pi.metadata?.tax_calculation;
+        if (calcId) {
+          try {
+            await stripe.tax.transactions.createFromCalculation({
+              calculation: calcId,
+              reference: `order-${pi.metadata?.order_number ?? pi.id}`,
+            });
+          } catch (taxErr: any) {
+            console.error('Tax transaction recording failed:', taxErr.message);
+          }
+        }
+
         // Send order confirmation now that payment succeeded
         try {
           await fetch(`${SUPABASE_URL}/functions/v1/send-email`, {
