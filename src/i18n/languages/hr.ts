@@ -495,6 +495,7 @@ export const croatian = {
     orderItems: 'Stavke narudžbe',
     items: 'Stavke narudžbe',
     orderNumber: 'Broj narudžbe',
+    dateFormat: { at: 'u' },
     orderDate: 'Datum narudžbe',
     status: 'Status',
     paymentMethod: 'Način plaćanja',

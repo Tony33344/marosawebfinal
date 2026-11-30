@@ -495,6 +495,7 @@ export const german = {
     orderItems: 'Bestellartikel',
     items: 'Bestellartikel',
     orderNumber: 'Bestellnummer',
+    dateFormat: { at: 'um' },
     orderDate: 'Bestelldatum',
     status: 'Status',
     paymentMethod: 'Zahlungsmethode',

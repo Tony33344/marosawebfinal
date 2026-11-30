@@ -927,6 +927,7 @@ export const slovenian = {
     orderItems: 'Izdelki v naročilu',
     items: 'Izdelki v naročilu',
     orderNumber: 'Številka naročila',
+    dateFormat: { at: 'ob' },
     orderDate: 'Datum naročila',
     status: 'Status',
     paymentMethod: 'Način plačila',

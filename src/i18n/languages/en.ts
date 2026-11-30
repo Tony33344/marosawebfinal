@@ -524,6 +524,7 @@ export const english = {
     orderItems: 'Order Items',
     items: 'Order Items',
     orderNumber: 'Order Number',
+    dateFormat: { at: 'at' },
     orderDate: 'Order Date',
     status: 'Status',
     paymentMethod: 'Payment Method',
