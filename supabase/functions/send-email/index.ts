@@ -92,6 +92,21 @@ serve(async (req: Request) => {
         replyToEmail: ORDERS_FROM,
       };
 
+      // Inline the logo so it renders even when the client blocks external
+      // images (Gmail spam folder, unknown-sender blocking). Failure must
+      // never block the email — the script falls back to the external URL.
+      try {
+        const logoRes = await fetch('https://marosaf1.netlify.app/images/logo.png');
+        if (logoRes.ok) {
+          const bytes = new Uint8Array(await logoRes.arrayBuffer());
+          let bin = '';
+          for (const b of bytes) bin += String.fromCharCode(b);
+          scriptData.logoBase64 = btoa(bin);
+        }
+      } catch (logoErr) {
+        console.error('Logo fetch failed:', logoErr);
+      }
+
       // UPN QR for bank-transfer orders — EPC/SCT payload identical to
       // src/components/payment/UPNQRCode.tsx so the email QR matches the site.
       if (order.payment_method === 'bank_transfer') {
