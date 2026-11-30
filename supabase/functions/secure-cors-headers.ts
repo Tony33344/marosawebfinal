@@ -4,6 +4,8 @@
 // Allowed site origins. The production domain is injected via the SITE_URL
 // function secret so adding the real domain later requires no code change.
 const STATIC_ALLOWED_ORIGINS = [
+  'https://marosa.si',
+  'https://www.marosa.si',
   'https://marosaf1.netlify.app',
   'https://marosakreditna.netlify.app',
   'https://marosatest.netlify.app',
