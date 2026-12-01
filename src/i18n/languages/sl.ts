@@ -4,7 +4,9 @@ import { slExtra } from './slExtra';
 function deepMerge(target: any, source: any) {
   for (const key of Object.keys(source)) {
     if (source[key] && typeof source[key] === 'object' && !Array.isArray(source[key])) {
-      target[key] = target[key] || {};
+      // Type-collision safe: a legacy leaf (e.g. discount: 'Discount') must not
+      // crash the merge when the source has a nested object at the same path.
+      if (!target[key] || typeof target[key] !== 'object') target[key] = {};
       deepMerge(target[key], source[key]);
     } else if (!(key in target)) {
       target[key] = source[key];
