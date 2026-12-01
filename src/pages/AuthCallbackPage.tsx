@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../lib/supabaseClient';
+import { sendRegistrationConfirmationEmail } from '../utils/registrationEmailService';
 import { Loader, CheckCircle, AlertCircle } from 'lucide-react';
 
 export function AuthCallbackPage() {
@@ -72,6 +73,15 @@ export function AuthCallbackPage() {
         if (data.user) {
           setStatus('success');
           setMessage('Email confirmed successfully! You can now sign in.');
+
+          // Welcome email fires only now — after the email is actually confirmed,
+          // not at signup time alongside the confirmation email.
+          sendRegistrationConfirmationEmail({
+            email: data.user.email ?? '',
+            fullName: (data.user.user_metadata?.full_name as string) || '',
+            userId: data.user.id,
+            language: 'sl'
+          }).catch(() => { /* non-blocking */ });
 
           // Redirect to login page after a short delay
           setTimeout(() => {

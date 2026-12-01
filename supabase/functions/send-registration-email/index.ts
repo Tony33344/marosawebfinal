@@ -33,8 +33,14 @@ serve(async (req) => {
       return respond({ success: false, message: 'User not found' }, 404);
     }
 
+    // The welcome email must only go out after the user has confirmed their
+    // address — never alongside the confirmation email itself. The recency
+    // window stays as abuse protection but is generous enough for slow confirmers.
+    if (!user.email_confirmed_at) {
+      return respond({ success: false, message: 'Email not yet confirmed' }, 403);
+    }
     const createdAt = new Date(user.created_at).getTime();
-    if (Date.now() - createdAt > 15 * 60 * 1000) {
+    if (Date.now() - createdAt > 48 * 60 * 60 * 1000) {
       return respond({ success: false, message: 'Welcome window expired' }, 403);
     }
 

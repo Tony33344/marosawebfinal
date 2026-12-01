@@ -249,7 +249,10 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       // Create the auth user (Supabase will handle basic auth)
       const { data, error } = await supabase.auth.signUp({
         email: (credentials as { email: string }).email,
-        password: (credentials as { password: string }).password
+        password: (credentials as { password: string }).password,
+        options: {
+          emailRedirectTo: `${window.location.origin}/auth/confirm-registration`
+        }
       });
 
       if (error) {
@@ -285,20 +288,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
             console.error("Profile creation error during signup:", profileError);
           }
 
-          // Send simple welcome email (like newsletter confirmation)
-          try {
-            const emailResult = await sendRegistrationConfirmationEmail({
-              email: (credentials as { email: string }).email,
-              fullName: metadata.full_name,
-              userId: data.user.id,
-              language: 'sl'
-            });
-
-            console.log('Welcome email result:', emailResult);
-          } catch (emailError) {
-            console.error('Error sending welcome email:', emailError);
-            // Don't fail registration if email fails
-          }
       }
 
       return { data, error: null };
