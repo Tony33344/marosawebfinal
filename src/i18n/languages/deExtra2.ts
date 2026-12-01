@@ -124,6 +124,7 @@ export const deExtra2 = {
     upnQrInstructions: 'Scannen Sie den QR-Code mit Ihrer Mobile-Banking-App für eine schnelle Zahlung.',
     upnQrNote: 'Hinweis: Nach der Zahlung erhalten Sie eine Bestätigung per E-Mail. Die Bestellung wird nach Zahlungseingang versendet.',
     upnQrTitle: 'Zahlung mit UPN-QR-Code',
+    backToCart: 'Zurück zum Warenkorb',
     useGiftAddress: 'Geschenk an eine andere Adresse senden'
   },
   common: {

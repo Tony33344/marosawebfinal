@@ -124,6 +124,7 @@ export const hrExtra2 = {
     upnQrInstructions: 'Skenirajte QR kod mobilnom bankovnom aplikacijom za brzo plaćanje.',
     upnQrNote: 'Napomena: Nakon plaćanja primit ćete potvrdu e-poštom. Narudžba će biti poslana nakon primitka plaćanja.',
     upnQrTitle: 'Plaćanje UPN QR kodom',
+    backToCart: 'Natrag u košaricu',
     useGiftAddress: 'Pošalji poklon na drugu adresu'
   },
   common: {

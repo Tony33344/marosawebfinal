@@ -124,6 +124,7 @@ export const enExtra2 = {
     upnQrInstructions: 'Scan the QR code with your mobile banking app for quick payment.',
     upnQrNote: 'Note: After payment you will receive a confirmation email. The order will be shipped once payment is received.',
     upnQrTitle: 'Pay with UPN QR code',
+    backToCart: 'Back to cart',
     useGiftAddress: 'Send gift to a different address'
   },
   common: {

@@ -784,7 +784,7 @@ export const MultiStepCheckoutPage: React.FC = () => {
                         </>
                       )}
 
-                      {/* Next Step Button */}
+                      {/* Next Step Button + back to cart */}
                       <div className="mt-8 border-t pt-6">
                         <button
                           type="button"
@@ -792,6 +792,13 @@ export const MultiStepCheckoutPage: React.FC = () => {
                           className="w-full py-3 px-4 bg-brown-600 text-white rounded-md hover:bg-brown-700 focus:outline-none focus:ring-2 focus:ring-brown-500 focus:ring-offset-2 transition-colors"
                         >
                           {t('checkout.nextStep', 'Nadaljuj na plačilo')}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => navigate('/cart')}
+                          className="w-full mt-3 py-3 px-4 border border-gray-300 text-gray-700 rounded-md hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-brown-500 focus:ring-offset-2 transition-colors"
+                        >
+                          {t('checkout.backToCart', 'Nazaj v košarico')}
                         </button>
                       </div>
                     </>

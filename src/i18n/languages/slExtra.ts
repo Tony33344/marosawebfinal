@@ -33,6 +33,7 @@ export const slExtra = {
     paymentProcessingError: 'Napaka pri obdelavi plačila',
     paymentNotCompleted: 'Plačilo ni dokončano. Status: {{status}}',
     giftDeliveryAddress: 'Naslov za dostavo darila',
+    backToCart: 'Nazaj v košarico',
     useGiftAddress: 'Pošlji darilo na drug naslov',
     giftAddressDescription: 'Če želite darilo poslati neposredno prejemniku, vnesite njegov naslov.',
     giftRecipientName: 'Ime prejemnika darila',
