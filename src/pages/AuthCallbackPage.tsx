@@ -42,21 +42,46 @@ export function AuthCallbackPage() {
           }
         }
 
-        // Handle Supabase auth callback (original logic)
-        const code = searchParams.get('code');
-        const error = searchParams.get('error');
-        const errorDescription = searchParams.get('error_description');
+        // Handle Supabase auth callback. The verify endpoint redirects with
+        // params in the URL HASH (#code=... / #error=...), not the query
+        // string — read both.
+        const hashParams = new URLSearchParams(window.location.hash.substring(1));
+        const code = searchParams.get('code') || hashParams.get('code');
+        const error = searchParams.get('error') || hashParams.get('error');
+        const errorDescription = searchParams.get('error_description') || hashParams.get('error_description');
 
         if (error) {
           console.error('Auth callback error:', error, errorDescription);
+          // The link may already have been consumed (mail scanners prefetch
+          // links) — the account is often confirmed regardless. Check for a
+          // session before declaring failure.
+          const { data: sessionData } = await supabase.auth.getSession();
+          if (sessionData.session) {
+            setStatus('success');
+            setMessage(t('auth.emailConfirmed', 'Email confirmed successfully! You can now sign in.'));
+            setTimeout(() => navigate('/login?confirmed=true'), 2000);
+            return;
+          }
           setStatus('error');
-          setMessage(errorDescription || error);
+          setMessage(
+            errorDescription?.replace(/\+/g, ' ') ||
+            t('auth.linkExpired', 'Povezava je potekla ali je že bila uporabljena. Poskusite se prijaviti — če ste e-pošto že potrdili, bo prijava delovala.')
+          );
           return;
         }
 
+        // Implicit flow: tokens arrive in the hash and supabase-js processes
+        // them automatically — a session means confirmation succeeded.
         if (!code) {
+          const { data: sessionData } = await supabase.auth.getSession();
+          if (sessionData.session || hashParams.get('access_token')) {
+            setStatus('success');
+            setMessage(t('auth.emailConfirmed', 'Email confirmed successfully! You can now sign in.'));
+            setTimeout(() => navigate('/login?confirmed=true'), 2000);
+            return;
+          }
           setStatus('error');
-          setMessage('No confirmation code provided');
+          setMessage(t('auth.noConfirmationCode', 'Koda za potrditev manjka. Če ste se ravno registrirali, počakajte na novo sporočilo in kliknite povezavo v istem brskalniku.'));
           return;
         }
 
