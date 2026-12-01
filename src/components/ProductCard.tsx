@@ -94,7 +94,7 @@ export function ProductCard({ product }: ProductCardProps) {
         <div className="flex justify-between items-start mb-2">
           <h3 className="text-lg font-bold text-brown-800 group-hover:text-amber-600 transition-colors duration-300">{translatedName}</h3>
           {price && (
-            <span className="bg-amber-50 text-amber-700 px-2 py-1 rounded-md text-sm font-medium">
+            <span className="bg-amber-50 text-amber-700 px-2 py-1 rounded-md text-sm font-medium whitespace-nowrap flex-shrink-0 ml-2">
               {price} €
             </span>
           )}
