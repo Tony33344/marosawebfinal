@@ -16,8 +16,8 @@ const FREE_SHIPPING_THRESHOLD = 50;
 // Preset gift packages are all-inclusive: base_price already covers the
 // predefined contents, so individual product prices must NOT be added.
 // Builder packages (osnovno/luksuzno) charge base_price + selected products.
-// Must stay in sync with the client routing in DariloProductPage.tsx (IDs 4-9).
-const PRESET_PACKAGE_IDS = new Set([4, 5, 6, 7, 8, 9]);
+// Must stay in sync with the client routing in DariloProductPage.tsx (IDs 4+).
+const isPresetPackageId = (id: number) => id >= 4;
 const GIFT_MESSAGE_FEE = 3.0;
 
 const PAYMENT_METHODS = ['credit_card', 'pay_on_delivery', 'bank_transfer'];
@@ -161,7 +161,7 @@ serve(async (req) => {
         .single();
       if (!pkg) return fail(`Unknown gift package: ${g.gift_package_id}`, 400, corsHeaders);
 
-      const isPreset = PRESET_PACKAGE_IDS.has(Number(g.gift_package_id));
+      const isPreset = isPresetPackageId(Number(g.gift_package_id));
 
       let giftPrice = Number(pkg.base_price) || 0;
       const giftProductsDesc: string[] = [];

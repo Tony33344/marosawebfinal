@@ -131,8 +131,8 @@ export function DariloProductPage() {
   };
 
   const handleSelectGiftPackage = (giftPackageId: number) => {
-    // Route preset packages (IDs 4-9) to preset page, others to builder
-    const isPresetPackage = giftPackageId >= 4 && giftPackageId <= 9;
+    // Route preset packages (IDs 4+) to preset page, others to builder
+    const isPresetPackage = giftPackageId >= 4;
     const route = isPresetPackage ? 'preset' : 'builder';
     navigate(`/darilo/${route}/${giftPackageId}`);
   };

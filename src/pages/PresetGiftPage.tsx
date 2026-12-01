@@ -74,6 +74,10 @@ export function PresetGiftPage() {
       { productName: 'Bučno olje', optionTextContains: '0,5', quantity: 1 },   // 0,5l
       { productName: 'Ajdova kaša', optionTextContains: '500g', quantity: 1 }, // 500g
       { productName: 'Prosena kaša', optionTextContains: '500g', quantity: 1 } // 500g
+    ],
+    10: [ // Paket domačko s proseno kašo
+      { productName: 'Bučno olje', optionTextContains: '0,5', quantity: 1 },  // 0,5l
+      { productName: 'Prosena kaša', optionTextContains: '1kg', quantity: 1 } // 1kg
     ]
   };
 
