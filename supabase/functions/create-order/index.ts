@@ -13,6 +13,13 @@ const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
 const SHIPPING_COST = 3.90;
 const FREE_SHIPPING_THRESHOLD = 50;
 
+// Preset gift packages are all-inclusive: base_price already covers the
+// predefined contents, so individual product prices must NOT be added.
+// Builder packages (osnovno/luksuzno) charge base_price + selected products.
+// Must stay in sync with the client routing in DariloProductPage.tsx (IDs 4-9).
+const PRESET_PACKAGE_IDS = new Set([4, 5, 6, 7, 8, 9]);
+const GIFT_MESSAGE_FEE = 3.0;
+
 const PAYMENT_METHODS = ['credit_card', 'pay_on_delivery', 'bank_transfer'];
 
 const PAYMENT_METHOD_LABELS: Record<string, Record<string, string>> = {
@@ -154,6 +161,8 @@ serve(async (req) => {
         .single();
       if (!pkg) return fail(`Unknown gift package: ${g.gift_package_id}`, 400, corsHeaders);
 
+      const isPreset = PRESET_PACKAGE_IDS.has(Number(g.gift_package_id));
+
       let giftPrice = Number(pkg.base_price) || 0;
       const giftProductsDesc: string[] = [];
       for (const gp of g.gift_products ?? []) {
@@ -161,8 +170,15 @@ serve(async (req) => {
         const opt = findPackageOption(gp.product_id, gp.package_option_id);
         if (!opt) return fail(`Unknown gift product option: ${gp.product_id}`, 400, corsHeaders);
         const product = productMap.get(String(gp.product_id));
-        giftPrice += Number(opt.price) * gpQty;
+        // Preset packages: contents are descriptive only, already covered by base_price.
+        // Builder packages: each selected product adds its price.
+        if (!isPreset) giftPrice += Number(opt.price) * gpQty;
         giftProductsDesc.push(`${product.name} (${opt.weight || opt.description || ''})`);
+      }
+
+      // Personal message carries a fixed fee on preset packages (matches client pricing)
+      if (isPreset && g.recipient_message && String(g.recipient_message).trim()) {
+        giftPrice += GIFT_MESSAGE_FEE;
       }
 
       let detailedDescription = `Darilni paket: ${g.name || pkg.name}\n`;
