@@ -1,5 +1,6 @@
 // German translations
 import { deExtra } from './deExtra';
+import { deExtra2 } from './deExtra2';
 
 function deepMerge(target: any, source: any) {
   for (const key of Object.keys(source)) {
@@ -599,3 +600,4 @@ export const german = {
 };
 
 deepMerge(german, deExtra);
+deepMerge(german, deExtra2);

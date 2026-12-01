@@ -1,4 +1,16 @@
 // English translations
+import { enExtra2 } from './enExtra2';
+
+function deepMerge(target: any, source: any) {
+  for (const key of Object.keys(source)) {
+    if (source[key] && typeof source[key] === 'object' && !Array.isArray(source[key])) {
+      target[key] = target[key] || {};
+      deepMerge(target[key], source[key]);
+    } else if (!(key in target)) {
+      target[key] = source[key];
+    }
+  }
+}
 export const english = {
   common: {
     currency: 'EUR',
@@ -588,3 +600,5 @@ export const english = {
     send: 'Send Message'
   }
 };
+
+deepMerge(english, enExtra2);

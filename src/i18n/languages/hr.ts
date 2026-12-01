@@ -1,5 +1,6 @@
 // Croatian translations
 import { hrExtra } from './hrExtra';
+import { hrExtra2 } from './hrExtra2';
 
 function deepMerge(target: any, source: any) {
   for (const key of Object.keys(source)) {
@@ -599,3 +600,4 @@ export const croatian = {
 };
 
 deepMerge(croatian, hrExtra);
+deepMerge(croatian, hrExtra2);
