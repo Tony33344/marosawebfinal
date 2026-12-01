@@ -92,7 +92,7 @@ export const StripePaymentForm: React.FC<StripePaymentFormProps> = ({
       }
 
       if (!confirmedIntent || confirmedIntent.status !== 'succeeded') {
-        throw new Error(t('checkout.paymentNotCompleted', `Payment not completed. Status: ${confirmedIntent?.status ?? 'unknown'}`));
+        throw new Error(t('checkout.paymentNotCompleted', 'Payment not completed. Status: {{status}}', { status: confirmedIntent?.status ?? 'unknown' }));
       }
 
       // 4. Order exists + payment succeeded — the webhook marks it paid.

@@ -1,4 +1,17 @@
 // Slovenian translations
+import { slExtra } from './slExtra';
+
+function deepMerge(target: any, source: any) {
+  for (const key of Object.keys(source)) {
+    if (source[key] && typeof source[key] === 'object' && !Array.isArray(source[key])) {
+      target[key] = target[key] || {};
+      deepMerge(target[key], source[key]);
+    } else if (!(key in target)) {
+      target[key] = source[key];
+    }
+  }
+}
+
 export const slovenian = {
   common: {
     currency: 'EUR',
@@ -997,3 +1010,5 @@ export const slovenian = {
     send: 'Pošlji sporočilo'
   }
 };
+
+deepMerge(slovenian, slExtra);
