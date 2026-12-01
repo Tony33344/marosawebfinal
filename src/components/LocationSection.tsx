@@ -129,7 +129,7 @@ export const LocationSection = () => {
                 <div className="flex items-center gap-3 group">
                   <Mail className="w-5 h-5 text-brown-500 group-hover:text-amber-600 transition-colors" />
                   <a
-                    href="mailto:kmetija.marosa@gmail.com"
+                    href="mailto:narocila@marosa.si"
                     className="text-gray-700 group-hover:text-amber-600 transition-colors"
                   >
                     {t('location.email')}

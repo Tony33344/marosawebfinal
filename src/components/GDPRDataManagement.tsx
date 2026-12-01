@@ -172,7 +172,7 @@ export function GDPRDataManagement() {
             {t('gdpr.contact.description', 'Za vprašanja o obdelavi vaših osebnih podatkov nas kontaktirajte:')}
           </p>
           <div className="space-y-1 text-blue-700">
-            <p><strong>E-pošta:</strong> kmetija.marosa@gmail.com</p>
+            <p><strong>E-pošta:</strong> narocila@marosa.si</p>
             <p><strong>Telefon:</strong> +386 31 627 364</p>
           </div>
         </div>

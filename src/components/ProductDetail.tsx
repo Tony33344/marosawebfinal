@@ -670,7 +670,7 @@ export function ProductDetail() {
                   {t('productDetail.order.description', 'For orders or inquiries, please contact us:')}
                 </p>
                 <ul className="list-disc list-inside text-gray-600">
-                  <li>Email: <a href="mailto:kmetija.marosa@gmail.com" className="text-brown-600 hover:underline">kmetija.marosa@gmail.com</a></li>
+                  <li>Email: <a href="mailto:narocila@marosa.si" className="text-brown-600 hover:underline">narocila@marosa.si</a></li>
                   <li>{getTranslatedPhoneNumberLabel()}: <a href={`tel:${getPhoneNumber().replace(/\s/g, '')}`} className="text-brown-600 hover:underline">{getPhoneNumber()}</a></li>
                 </ul>
               </div>

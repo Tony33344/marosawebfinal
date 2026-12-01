@@ -406,7 +406,8 @@ export const slovenian = {
       duplicateOrder: 'To naročilo je že bilo obdelano. Preverite svojo e-pošto za potrditev.',
       permissionDenied: 'Dostop zavrnjen. Prosimo, poskusite znova ali se obrnite na podporo.',
       networkError: 'Napaka omrežja. Prosimo, preverite svojo povezavo in poskusite znova.',
-      loadingProducts: 'Napaka pri nalaganju podrobnosti izdelkov. Prosimo, poskusite znova.'
+      loadingProducts: 'Napaka pri nalaganju podrobnosti izdelkov. Prosimo, poskusite znova.',
+      tooManyOrders: 'Oddali ste preveč naročil v kratkem času. Prosimo, počakajte nekaj časa in poskusite znova.'
     },
     orderSuccess: 'Naročilo uspešno oddano!',
     orderSuccessMessage: 'Hvala za vaše naročilo! Obdelali ga bomo v najkrajšem času.',
@@ -694,7 +695,7 @@ export const slovenian = {
     sunday: 'Nedelja: Zaprto',
     contactTitle: 'Kontakt',
     phone: '031 627 364',
-    email: 'kmetija.marosa@gmail.com',
+    email: 'narocila@marosa.si',
     visitUs: 'Obiščite nas',
     ourLocation: 'Naša lokacija',
     getDirections: 'Navodila za pot',

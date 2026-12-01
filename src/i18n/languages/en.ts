@@ -432,7 +432,7 @@ export const english = {
     sunday: 'Sunday: Closed',
     contactTitle: 'Contact',
     phone: '+386 31 627 364',
-    email: 'kmetija.marosa@gmail.com',
+    email: 'narocila@marosa.si',
     visitUs: 'Visit Us',
     ourLocation: 'Our Location',
     getDirections: 'Get Directions',

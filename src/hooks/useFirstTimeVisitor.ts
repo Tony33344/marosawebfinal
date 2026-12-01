@@ -9,12 +9,24 @@ export function useFirstTimeVisitor(delayMs: number = 5000) {
   const [showPopup, setShowPopup] = useState(false);
 
   useEffect(() => {
+    // Paths where the popup must never interrupt the user
+    const SUPPRESSED_PATH_SEGMENTS = [
+      'confirm-subscription',
+      'checkout',
+      'cart',
+      'payment',
+      'order-confirmation',
+      'order-success'
+    ];
+
+    const isSuppressedPath = () =>
+      SUPPRESSED_PATH_SEGMENTS.some(segment => window.location.pathname.includes(segment));
+
     // Function to check if popup should be shown
     const checkPopupConditions = () => {
-      // Check if we're on the confirmation page - if so, don't show popup
-      const isConfirmationPage = window.location.pathname.includes('confirm-subscription');
-      if (isConfirmationPage) {
-        console.log('On confirmation page, not showing welcome popup');
+      // Never interrupt checkout/payment/order flows or the confirmation page
+      if (isSuppressedPath()) {
+        console.log('On suppressed page, not showing welcome popup');
         return false;
       }
 
@@ -50,7 +62,10 @@ export function useFirstTimeVisitor(delayMs: number = 5000) {
     if (checkPopupConditions()) {
       console.log('Showing welcome popup after delay...');
       const timer = setTimeout(() => {
-        setShowPopup(true);
+        // Re-check at fire time: the user may have navigated into checkout since mount
+        if (!isSuppressedPath()) {
+          setShowPopup(true);
+        }
       }, delayMs);
 
       return () => clearTimeout(timer);

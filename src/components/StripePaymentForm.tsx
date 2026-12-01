@@ -99,8 +99,11 @@ export const StripePaymentForm: React.FC<StripePaymentFormProps> = ({
       pendingRef.current = null;
       onSuccess(orderId);
     } catch (error: any) {
-      setCardError(error.message || t('checkout.paymentProcessingError', 'Error processing payment'));
-      onError(error.message || t('checkout.paymentProcessingError', 'Error processing payment'));
+      const message = error?.status === 429
+        ? t('checkout.errors.tooManyOrders', 'You have placed too many orders in a short time. Please wait a while and try again.')
+        : (error.message || t('checkout.paymentProcessingError', 'Error processing payment'));
+      setCardError(message);
+      onError(message);
     } finally {
       setIsProcessing(false);
       setHasInFlightPayment(false);

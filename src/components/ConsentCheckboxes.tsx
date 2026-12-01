@@ -100,8 +100,8 @@ export function ConsentCheckboxes({
             </p>
             <p>
               {t('consent.gdpr.description', 'Imate pravico do dostopa, popravka, prenosljivosti in izbrisa svojih podatkov. Za več informacij ali uveljavljanje pravic nas kontaktirajte na')}{' '}
-              <a href="mailto:kmetija.marosa@gmail.com" className="underline">
-                kmetija.marosa@gmail.com
+              <a href="mailto:narocila@marosa.si" className="underline">
+                narocila@marosa.si
               </a>.
             </p>
           </div>

@@ -403,7 +403,7 @@ export const croatian = {
     sunday: 'Nedjelja: Zatvoreno',
     contactTitle: 'Kontakt',
     phone: '+386 31 627 364',
-    email: 'kmetija.marosa@gmail.com',
+    email: 'narocila@marosa.si',
     visitUs: 'Posjetite nas',
     ourLocation: 'Naša lokacija',
     getDirections: 'Upute za dolazak',

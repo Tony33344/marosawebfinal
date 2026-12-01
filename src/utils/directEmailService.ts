@@ -71,7 +71,7 @@ export async function sendDirectOrderConfirmationEmail(
       orderItems: orderDetails.items,
       shippingAddress: orderDetails.shippingAddress,
       orderDate: new Date().toISOString(),
-      replyToEmail: 'kmetija.marosa@gmail.com' // Explicitly set the reply-to email
+      replyToEmail: 'narocila@marosa.si' // Explicitly set the reply-to email
     };
 
     console.log('Sending order confirmation email directly to Google Apps Script:', emailData);

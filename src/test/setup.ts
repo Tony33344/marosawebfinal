@@ -16,6 +16,7 @@ vi.mock('react-i18next', () => ({
     }
   }),
   Trans: ({ children }: { children: any }) => children,
+  withTranslation: () => (Component: any) => Component,
   initReactI18next: {
     type: '3rdParty',
     init: vi.fn(),

@@ -31,7 +31,7 @@ export function PrivacyPolicyPage() {
               <div className="bg-stone-50 p-4 rounded-lg">
                 <p className="font-semibold">Kmetija Maroša</p>
                 <p>Melinci 80, 9231 Beltinci, Slovenija</p>
-                <p>E-pošta: kmetija.marosa@gmail.com</p>
+                <p>E-pošta: narocila@marosa.si</p>
                 <p>Telefon: +386 31 627 364</p>
               </div>
             </section>
@@ -164,7 +164,7 @@ export function PrivacyPolicyPage() {
                 {t('privacy.contact.desc', 'Za vprašanja o obdelavi osebnih podatkov nas kontaktirajte:')}
               </p>
               <div className="space-y-2">
-                <p><strong>E-pošta:</strong> kmetija.marosa@gmail.com</p>
+                <p><strong>E-pošta:</strong> narocila@marosa.si</p>
                 <p><strong>Telefon:</strong> +386 31 627 364</p>
                 <p><strong>Naslov:</strong> Melinci 80, 9231 Beltinci</p>
               </div>

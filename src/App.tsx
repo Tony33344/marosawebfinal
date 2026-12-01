@@ -86,7 +86,7 @@ function HomePage() {
 function App() {
   const location = useLocation();
   const { i18n } = useTranslation();
-  const { showPopup, closePopup, forceShowPopup, clearAllFlags } = useFirstTimeVisitor(3000); // Show popup after 3 seconds
+  const { showPopup, closePopup, forceShowPopup, clearAllFlags } = useFirstTimeVisitor(30000); // Show popup after 30 seconds
 
   // Use the time-limited offer hook
   const { discount: fetchedDiscount, dismissed, handleDismiss } = useTimeLimitedOffer();

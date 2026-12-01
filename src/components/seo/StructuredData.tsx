@@ -90,7 +90,7 @@ export const LocalBusinessSchema: React.FC = () => {
     description: 'Ekološka kmetija specializirana za pridelavo. Tradicionalni slovenski izdelki z naše družinske kmetije v Prekmurju.',
     url: 'https://kmetija-marosa.si',
     telephone: '+386 31 627 364',
-    email: 'kmetija.marosa@gmail.com',
+    email: 'narocila@marosa.si',
     address: {
       '@type': 'PostalAddress',
       streetAddress: 'Melinci 80',

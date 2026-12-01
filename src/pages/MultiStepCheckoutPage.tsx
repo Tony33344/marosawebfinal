@@ -372,9 +372,24 @@ export const MultiStepCheckoutPage: React.FC = () => {
     });
 
     if (error) {
-      // FunctionsHttpError wraps non-2xx responses; extract the real message
-      const detail = (error as any)?.context?.error || error.message;
-      throw new Error(typeof detail === 'string' ? detail : 'Order creation failed');
+      // FunctionsHttpError wraps non-2xx responses; context is the raw Response.
+      // Extract the server's real error message and keep the status for callers.
+      const status = (error as any)?.context?.status;
+      let detail: string | null = null;
+      try {
+        const ctx = (error as any)?.context;
+        if (ctx && typeof ctx.json === 'function') {
+          const body = await ctx.clone().json();
+          detail = body?.error || body?.message || null;
+        } else if (ctx?.error) {
+          detail = typeof ctx.error === 'string' ? ctx.error : null;
+        }
+      } catch {
+        // fall through to generic message
+      }
+      const err = new Error(detail || error.message || 'Order creation failed');
+      (err as any).status = status;
+      throw err;
     }
     if (!data?.orderId) throw new Error('Order creation returned no data');
     return data;
@@ -485,7 +500,9 @@ export const MultiStepCheckoutPage: React.FC = () => {
       // Provide more specific error messages
       let errorMessage = t('checkout.errors.orderProcessing', 'An error occurred while processing your order. Please try again.');
 
-      if (err.message?.includes('duplicate key')) {
+      if ((err as any).status === 429) {
+        errorMessage = t('checkout.errors.tooManyOrders', 'You have placed too many orders in a short time. Please wait a while and try again.');
+      } else if (err.message?.includes('duplicate key')) {
         errorMessage = t('checkout.errors.duplicateOrder', 'This order has already been processed. Please check your email for confirmation.');
       } else if (err.message?.includes('permission denied') || err.code === 'PGRST301') {
         errorMessage = t('checkout.errors.permissionDenied', 'Permission denied. Please try again or contact support.');
