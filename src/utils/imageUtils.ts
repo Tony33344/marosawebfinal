@@ -336,8 +336,9 @@ export async function validateImageUrl(url: string): Promise<boolean> {
         resolve(false);
       };
 
-      // Set crossOrigin to anonymous to avoid CORS issues
-      img.crossOrigin = 'anonymous';
+      // Do NOT set crossOrigin here: display of <img> never requires CORS,
+      // and 'anonymous' would make validation fail for any host that doesn't
+      // send Access-Control-Allow-Origin even though the image renders fine.
       img.src = url;
 
       // Set a timeout to avoid hanging if the image takes too long to load.
